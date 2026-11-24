@@ -4,6 +4,7 @@ Prototipe dashboard CRM untuk PRONUTS, usaha donat kacang bambara. Dibuat untuk
 tugas mata kuliah Customer Relationship Management, semester 5.
 
 **Alamat produksi:** https://prontus-crm.vercel.app
+**Repo:** https://github.com/rzayyanr/pronuts-crm (privat)
 
 ## Masuk
 
