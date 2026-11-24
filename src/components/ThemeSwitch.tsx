@@ -1,13 +1,9 @@
-import { useState } from "react";
-import { THEMES, applyTheme, getStoredTheme, type ThemeId } from "../lib/theme";
+import { useSyncExternalStore } from "react";
+import { THEMES } from "../lib/theme";
+import { setTheme, subscribeTheme, themeSnapshot } from "../lib/themeStore";
 
 export function ThemeSwitch() {
-  const [theme, setTheme] = useState<ThemeId>(() => getStoredTheme());
-
-  const choose = (id: ThemeId) => {
-    applyTheme(id);
-    setTheme(id);
-  };
+  const theme = useSyncExternalStore(subscribeTheme, themeSnapshot, themeSnapshot);
 
   return (
     <div className="theme-switch">
@@ -20,7 +16,7 @@ export function ThemeSwitch() {
           aria-pressed={theme === t.id}
           aria-label={`Mode warna ${t.label}`}
           title={t.label}
-          onClick={() => choose(t.id)}
+          onClick={() => setTheme(t.id)}
         >
           <i
             style={{

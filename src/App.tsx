@@ -10,6 +10,7 @@ import { Pelanggan } from "./pages/Pelanggan";
 import { GabungPelanggan } from "./pages/GabungPelanggan";
 import { ProfilPelanggan } from "./pages/ProfilPelanggan";
 import { Broadcast } from "./pages/Broadcast";
+import { Pengaturan } from "./pages/Pengaturan";
 import { BelumDikerjakan } from "./pages/BelumDikerjakan";
 import { repo } from "./data/repository";
 import type { Staff } from "./domain/types";
@@ -61,20 +62,7 @@ export default function App() {
               />
             }
           />
-          <Route
-            path="pengaturan"
-            element={
-              <BelumDikerjakan
-                title="Pengaturan"
-                description="Pengaturan akun, peran staf, dan pengelolaan data belum dibuat."
-                planned={[
-                  "Kelola akun staf dan peran",
-                  "Cadangkan dan pulihkan data",
-                  "Reset data contoh",
-                ]}
-              />
-            }
-          />
+          <Route path="pengaturan" element={<Pengaturan />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

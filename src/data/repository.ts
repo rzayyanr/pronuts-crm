@@ -241,6 +241,30 @@ export const repo = {
     return next;
   },
 
+  /** Mengganti seluruh data dengan berkas cadangan yang sudah diperiksa. */
+  importState(state: CrmState): CrmState {
+    writeState(state);
+    return state;
+  },
+
+  addStaff(name: string, email: string, role: Staff["role"]): CrmState {
+    const state = readState();
+    const nextId = `stf-${Date.now()}`;
+    state.staff = [
+      ...state.staff,
+      { id: nextId, name: name.trim(), email: email.trim().toLowerCase(), role },
+    ];
+    writeState(state);
+    return state;
+  },
+
+  removeStaff(staffId: string): CrmState {
+    const state = readState();
+    state.staff = state.staff.filter((s) => s.id !== staffId);
+    writeState(state);
+    return state;
+  },
+
   /**
    * Menyimpan draf pesan beserta daftar penerimanya. Tidak ada pengiriman:
    * kanal WhatsApp dan Instagram belum terhubung ke aplikasi ini.
