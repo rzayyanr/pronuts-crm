@@ -18,6 +18,10 @@ sungguhan.
 
 ## Yang sudah berfungsi
 
+- **Kotak Masuk**: percakapan dari enam kanal, filter kanal dan "belum dibalas",
+  pencarian, gelembung pesan masuk dan keluar, catat balasan, tandai belum
+  dibaca, dan ubah percakapan menjadi tiket. Balasan dicatat sebagai riwayat,
+  bukan dikirim otomatis.
 - **Ringkasan**: enam kartu metrik, grafik pesanan 7 hari, kanal asal pelanggan,
   pelanggan berulang, penanda baris pelanggan mungkin ganda.
 - **Pesanan**: daftar dari enam kanal, filter status, pencarian, ubah status.
@@ -36,8 +40,8 @@ sungguhan.
 - **Dua mode warna**: Abu wireframe dan Warna PRONUTS, mengikuti dua kolom di
   berkas Figma.
 
-Layar Kotak Masuk sengaja belum dibuat dan mengatakan itu terus terang di
-halamannya.
+Semua layar utama pada rancangan Figma sudah tersedia. Fitur kecil yang belum
+dibuat: form tiket manual, tambah pesanan manual, dan ekspor tabel.
 
 ## Menjalankan
 
@@ -48,7 +52,7 @@ npm run dev
 
 ```bash
 npm run lint     # oxlint
-npm test         # vitest, 93 tes
+npm test         # vitest, 110 tes
 npm run build    # build produksi
 ```
 
