@@ -26,11 +26,15 @@ sungguhan.
 - **Pelanggan**: deteksi kemungkinan ganda dari nomor telepon yang dinormalkan,
   penggabungan dengan pratinjau, dan pembatalan yang mengembalikan data persis.
 - **Profil pelanggan**: total belanja, riwayat pesanan, tiket, feedback.
+- **Broadcast**: enam segmen dihitung dari data (berulang, baru, belum pesan,
+  tidak aktif 30 hari, pernah komplain), template pesan dengan
+  `{nama}`/`{varian}`/`{pesanan}`, pratinjau, dan unduh CSV berisi pesan siap
+  kirim. Tidak ada pengiriman otomatis karena kanal belum terhubung.
 - **Dua mode warna**: Abu wireframe dan Warna PRONUTS, mengikuti dua kolom di
   berkas Figma.
 
-Layar Kotak Masuk, Broadcast, dan Pengaturan sengaja belum dibuat dan mengatakan
-itu terus terang di halamannya.
+Layar Kotak Masuk dan Pengaturan sengaja belum dibuat dan mengatakan itu terus
+terang di halamannya.
 
 ## Menjalankan
 
@@ -41,7 +45,7 @@ npm run dev
 
 ```bash
 npm run lint     # oxlint
-npm test         # vitest, 56 tes
+npm test         # vitest, 76 tes
 npm run build    # build produksi
 ```
 
@@ -65,11 +69,18 @@ penggabungan bisa didemokan.
 ## Deploy
 
 ```bash
-vercel deploy --prod --yes --project prontus-crm
+git push
 ```
 
-Proyek ini **belum** tersambung ke GitHub, jadi `git push` tidak otomatis
-men-deploy. Setelah ada perubahan, jalankan perintah di atas lagi.
+Proyek ini sudah tersambung ke GitHub, jadi setiap push ke `main` otomatis
+di-deploy oleh Vercel sekitar satu menit kemudian. Tidak perlu menjalankan
+perintah Vercel lagi.
+
+Kalau perlu deploy paksa tanpa commit baru:
+
+```bash
+vercel deploy --prod --yes --project prontus-crm
+```
 
 `vercel.json` memuat aturan supaya rute seperti `/pelanggan/c-1` tetap membuka
 aplikasi walaupun diakses langsung, bukan 404.
