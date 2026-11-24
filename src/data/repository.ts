@@ -1,4 +1,5 @@
 import type {
+  Broadcast,
   CrmState,
   Metrics,
   OrderStatus,
@@ -238,6 +239,23 @@ export const repo = {
     const next = revertMerge(state, mergeId);
     if (next !== state) writeState(next);
     return next;
+  },
+
+  /**
+   * Menyimpan draf pesan beserta daftar penerimanya. Tidak ada pengiriman:
+   * kanal WhatsApp dan Instagram belum terhubung ke aplikasi ini.
+   */
+  saveBroadcast(input: Omit<Broadcast, "id" | "at" | "by">): CrmState {
+    const state = readState();
+    const record: Broadcast = {
+      ...input,
+      id: `bc-${Date.now()}-${Math.random().toString(16).slice(2, 7)}`,
+      at: new Date().toISOString(),
+      by: actorName(),
+    };
+    state.broadcasts = [record, ...(state.broadcasts ?? [])];
+    writeState(state);
+    return state;
   },
 
   login(email: string, password: string): Staff | null {

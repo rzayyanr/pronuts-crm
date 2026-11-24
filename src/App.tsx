@@ -9,6 +9,7 @@ import { DetailTiket } from "./pages/DetailTiket";
 import { Pelanggan } from "./pages/Pelanggan";
 import { GabungPelanggan } from "./pages/GabungPelanggan";
 import { ProfilPelanggan } from "./pages/ProfilPelanggan";
+import { Broadcast } from "./pages/Broadcast";
 import { BelumDikerjakan } from "./pages/BelumDikerjakan";
 import { repo } from "./data/repository";
 import type { Staff } from "./domain/types";
@@ -31,6 +32,7 @@ export default function App() {
           <Route path="pelanggan" element={<Pelanggan />} />
           <Route path="pelanggan/gabung" element={<GabungPelanggan />} />
           <Route path="pelanggan/:id" element={<ProfilPelanggan />} />
+          <Route path="broadcast" element={<Broadcast />} />
           <Route
             path="kotak-masuk"
             element={

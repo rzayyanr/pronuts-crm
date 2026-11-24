@@ -160,6 +160,22 @@ export interface Metrics {
   totalCustomers: number;
 }
 
+/**
+ * Catatan pesan yang disiapkan untuk satu segmen. Aplikasi ini belum terhubung
+ * ke WhatsApp atau Instagram, jadi yang disimpan adalah draf beserta daftar
+ * penerimanya, bukan bukti pesan terkirim.
+ */
+export interface Broadcast {
+  id: string;
+  at: string;
+  segmentId: string;
+  segmentLabel: string;
+  message: string;
+  recipientCount: number;
+  skippedCount: number;
+  by?: string;
+}
+
 export interface CrmState {
   version: number;
   staff: Staff[];
@@ -168,4 +184,5 @@ export interface CrmState {
   tickets: Ticket[];
   feedback: Feedback[];
   merges?: CustomerMerge[];
+  broadcasts?: Broadcast[];
 }
