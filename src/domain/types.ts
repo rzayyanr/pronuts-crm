@@ -133,6 +133,33 @@ export interface Ticket {
   events?: TicketEvent[];
 }
 
+export type MessageDirection = "masuk" | "keluar";
+
+export interface ChatMessage {
+  id: string;
+  at: string;
+  direction: MessageDirection;
+  text: string;
+  /** Nama staf yang mencatat balasan. */
+  by?: string;
+}
+
+/**
+ * Percakapan dari satu kanal. Pesan di sini adalah salinan yang tercatat di
+ * aplikasi, bukan tarikan langsung dari WhatsApp atau Instagram.
+ */
+export interface Conversation {
+  id: string;
+  customerId: string;
+  channel: Channel;
+  messages: ChatMessage[];
+  unread: boolean;
+  /** Terisi bila percakapan sudah dijadikan tiket. */
+  ticketCode?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface Feedback {
   id: string;
   customerId: string;
@@ -185,4 +212,5 @@ export interface CrmState {
   feedback: Feedback[];
   merges?: CustomerMerge[];
   broadcasts?: Broadcast[];
+  conversations?: Conversation[];
 }

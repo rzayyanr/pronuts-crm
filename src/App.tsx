@@ -11,7 +11,7 @@ import { GabungPelanggan } from "./pages/GabungPelanggan";
 import { ProfilPelanggan } from "./pages/ProfilPelanggan";
 import { Broadcast } from "./pages/Broadcast";
 import { Pengaturan } from "./pages/Pengaturan";
-import { BelumDikerjakan } from "./pages/BelumDikerjakan";
+import { KotakMasuk } from "./pages/KotakMasuk";
 import { repo } from "./data/repository";
 import type { Staff } from "./domain/types";
 
@@ -34,34 +34,7 @@ export default function App() {
           <Route path="pelanggan/gabung" element={<GabungPelanggan />} />
           <Route path="pelanggan/:id" element={<ProfilPelanggan />} />
           <Route path="broadcast" element={<Broadcast />} />
-          <Route
-            path="kotak-masuk"
-            element={
-              <BelumDikerjakan
-                title="Kotak Masuk"
-                description="Kotak masuk menyatukan percakapan dari WhatsApp dan Instagram, dan itu butuh integrasi kanal yang belum dipasang."
-                planned={[
-                  "Daftar percakapan per kanal",
-                  "Panel chat dan info pelanggan",
-                  "Eskalasi percakapan menjadi tiket",
-                ]}
-              />
-            }
-          />
-          <Route
-            path="broadcast"
-            element={
-              <BelumDikerjakan
-                title="Broadcast"
-                description="Pengiriman pesan massal bergantung pada kanal yang belum terhubung."
-                planned={[
-                  "Pilih segmen pelanggan",
-                  "Template pesan dan pratinjau",
-                  "Jadwal kirim dan riwayat",
-                ]}
-              />
-            }
-          />
+          <Route path="kotak-masuk" element={<KotakMasuk />} />
           <Route path="pengaturan" element={<Pengaturan />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

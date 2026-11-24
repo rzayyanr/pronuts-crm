@@ -1,4 +1,4 @@
-import type { CrmState, Order, Ticket, Customer, Feedback, Staff } from "../domain/types";
+import type { CrmState, Order, Ticket, Customer, Feedback, Staff, Conversation } from "../domain/types";
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3600_000).toISOString();
 const daysAgo = (d: number) => new Date(Date.now() - d * 86_400_000).toISOString();
@@ -160,6 +160,80 @@ const feedback: Feedback[] = [
   { id: "fb-6", customerId: "c-9", orderCode: "PNT-0138", rating: 4, comment: "Pesan lewat WhatsApp, dibalas cepat.", createdAt: daysAgo(8) },
 ];
 
+const conversations: Conversation[] = [
+  {
+    id: "cnv-1",
+    customerId: "c-1",
+    channel: "Instagram",
+    unread: true,
+    createdAt: hoursAgo(3),
+    updatedAt: hoursAgo(1),
+    messages: [
+      { id: "cnv-1-m1", at: hoursAgo(3), direction: "masuk", text: "Kak, batch minggu ini ada rasa cokelat?" },
+      { id: "cnv-1-m2", at: hoursAgo(2), direction: "keluar", text: "Ada kak, batch B08 dibuat hari ini. Mau berapa?", by: "Tim Layanan" },
+      { id: "cnv-1-m3", at: hoursAgo(1), direction: "masuk", text: "Ambil 2 ya, nanti sore aku ke booth." },
+    ],
+  },
+  {
+    id: "cnv-2",
+    customerId: "c-6",
+    channel: "Marketplace",
+    unread: true,
+    createdAt: hoursAgo(2),
+    updatedAt: hoursAgo(2),
+    messages: [
+      { id: "cnv-2-m1", at: hoursAgo(2), direction: "masuk", text: "Pesanan PNT-0143 belum sampai, katanya batch dikirim hari Jumat." },
+    ],
+  },
+  {
+    id: "cnv-3",
+    customerId: "c-2",
+    channel: "WhatsApp",
+    unread: false,
+    createdAt: hoursAgo(5),
+    updatedAt: hoursAgo(4),
+    messages: [
+      { id: "cnv-3-m1", at: hoursAgo(5), direction: "masuk", text: "Donat yang tadi aku pesan sudah siap diambil?" },
+      { id: "cnv-3-m2", at: hoursAgo(4), direction: "keluar", text: "Sudah kak, silakan diambil di booth sebelum jam 8 malam.", by: "Tim Layanan" },
+    ],
+  },
+  {
+    id: "cnv-4",
+    customerId: "c-8",
+    channel: "WhatsApp",
+    unread: true,
+    createdAt: hoursAgo(7),
+    updatedAt: hoursAgo(7),
+    messages: [
+      { id: "cnv-4-m1", at: hoursAgo(7), direction: "masuk", text: "Bisa bayar di tempat kalau ambil langsung di booth?" },
+    ],
+  },
+  {
+    id: "cnv-5",
+    customerId: "c-3",
+    channel: "Google Form",
+    unread: false,
+    createdAt: daysAgo(1),
+    updatedAt: daysAgo(1),
+    messages: [
+      { id: "cnv-5-m1", at: daysAgo(1), direction: "masuk", text: "Isi form: pesan paket 6 donat, sudah transfer, mohon dicek." },
+      { id: "cnv-5-m2", at: daysAgo(1), direction: "keluar", text: "Terima kasih, pembayaran sudah kami catat.", by: "Tim Layanan" },
+    ],
+  },
+  {
+    id: "cnv-6",
+    customerId: "c-5",
+    channel: "Instagram",
+    unread: false,
+    createdAt: daysAgo(2),
+    updatedAt: daysAgo(2),
+    messages: [
+      { id: "cnv-6-m1", at: daysAgo(2), direction: "masuk", text: "Varian keju masih ada stok untuk akhir pekan?" },
+      { id: "cnv-6-m2", at: daysAgo(2), direction: "keluar", text: "Masih ada kak, kami siapkan tiap pagi.", by: "Zayyan" },
+    ],
+  },
+];
+
 export const seedState: CrmState = {
   version: 2,
   staff,
@@ -167,4 +241,5 @@ export const seedState: CrmState = {
   orders,
   tickets,
   feedback,
+  conversations,
 };

@@ -10,6 +10,13 @@ import type {
 } from "../domain/types";
 import { ageMinutes, formatAge } from "../domain/tickets";
 import {
+  appendMessage,
+  ensureConversations,
+  nextTicketCode,
+  ticketSummaryFrom,
+  withUnread,
+} from "../domain/inbox";
+import {
   activeCustomers,
   applyMerge,
   revertMerge,
@@ -42,7 +49,11 @@ function readState(): CrmState {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
       return fresh;
     }
-    return parsed;
+    const migrated = ensureConversations(parsed, seedState.conversations ?? []);
+    if (migrated.changed) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated.state));
+    }
+    return migrated.state;
   } catch {
     const fresh = clone(seedState);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
@@ -278,6 +289,66 @@ export const repo = {
       by: actorName(),
     };
     state.broadcasts = [record, ...(state.broadcasts ?? [])];
+    writeState(state);
+    return state;
+  },
+
+  /** Mencatat balasan ke percakapan. Pesan tidak dikirim ke kanal aslinya. */
+  recordReply(conversationId: string, text: string): CrmState {
+    const state = readState();
+    const now = new Date().toISOString();
+    state.conversations = (state.conversations ?? []).map((c) =>
+      c.id === conversationId ? appendMessage(c, text, actorName(), now) : c,
+    );
+    writeState(state);
+    return state;
+  },
+
+  setConversationUnread(conversationId: string, unread: boolean): CrmState {
+    const state = readState();
+    state.conversations = (state.conversations ?? []).map((c) =>
+      c.id === conversationId ? withUnread(c, unread) : c,
+    );
+    writeState(state);
+    return state;
+  },
+
+  /** Mengubah percakapan menjadi tiket keluhan dan menautkan kodenya. */
+  createTicketFromConversation(conversationId: string): CrmState {
+    const state = readState();
+    const conversation = (state.conversations ?? []).find(
+      (c) => c.id === conversationId,
+    );
+    if (!conversation || conversation.ticketCode) return state;
+
+    const now = new Date().toISOString();
+    const code = nextTicketCode(state.tickets);
+    const ticket: Ticket = {
+      id: `tkt-${Date.now()}`,
+      code,
+      customerId: conversation.customerId,
+      summary: ticketSummaryFrom(conversation),
+      category: "Pertanyaan Umum",
+      urgency: "Sedang",
+      status: "Baru",
+      channel: conversation.channel,
+      createdAt: now,
+      updatedAt: now,
+      events: [
+        {
+          id: `ev-${Date.now()}`,
+          at: now,
+          kind: "dibuat",
+          text: `Tiket dibuat dari percakapan ${conversation.channel}`,
+          by: actorName(),
+        },
+      ],
+    };
+
+    state.tickets = [ticket, ...state.tickets];
+    state.conversations = (state.conversations ?? []).map((c) =>
+      c.id === conversationId ? { ...c, ticketCode: code, unread: false } : c,
+    );
     writeState(state);
     return state;
   },
