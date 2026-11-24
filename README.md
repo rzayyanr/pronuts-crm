@@ -30,11 +30,14 @@ sungguhan.
   tidak aktif 30 hari, pernah komplain), template pesan dengan
   `{nama}`/`{varian}`/`{pesanan}`, pratinjau, dan unduh CSV berisi pesan siap
   kirim. Tidak ada pengiriman otomatis karena kanal belum terhubung.
+- **Pengaturan**: kembalikan data contoh dengan konfirmasi, unduh dan pulihkan
+  cadangan JSON (berkas rusak ditolak tanpa merusak data), kelola akun staf,
+  dan pilih tema yang tersinkron dengan sidebar.
 - **Dua mode warna**: Abu wireframe dan Warna PRONUTS, mengikuti dua kolom di
   berkas Figma.
 
-Layar Kotak Masuk dan Pengaturan sengaja belum dibuat dan mengatakan itu terus
-terang di halamannya.
+Layar Kotak Masuk sengaja belum dibuat dan mengatakan itu terus terang di
+halamannya.
 
 ## Menjalankan
 
@@ -45,7 +48,7 @@ npm run dev
 
 ```bash
 npm run lint     # oxlint
-npm test         # vitest, 76 tes
+npm test         # vitest, 93 tes
 npm run build    # build produksi
 ```
 
