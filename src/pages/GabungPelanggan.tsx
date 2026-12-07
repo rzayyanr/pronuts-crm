@@ -50,11 +50,11 @@ export function GabungPelanggan() {
     return (
       <>
         <Link to="/pelanggan" className="back-link">
-          <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Pelanggan
+          <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Pelanggan
         </Link>
         <div className="state">
           <div className="state-icon">
-            <Check size={26} strokeWidth={1.8} />
+            <Check size={26} strokeWidth={1.5} />
           </div>
           <h3>Pilih minimal dua pelanggan</h3>
           <p>
@@ -98,7 +98,7 @@ export function GabungPelanggan() {
   return (
     <>
       <Link to="/pelanggan" className="back-link">
-        <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Pelanggan
+        <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Pelanggan
       </Link>
 
       <div className="page-head">
@@ -161,7 +161,7 @@ export function GabungPelanggan() {
                       </span>
                     )}
                     {m.id === suggested ? (
-                      <span className="inline-note" style={{ fontSize: 10 }}>
+                      <span className="inline-note" style={{ fontSize: 11 }}>
                         saran sistem
                       </span>
                     ) : null}
@@ -278,7 +278,7 @@ export function GabungPelanggan() {
             </div>
 
             <button className="btn btn-primary w-full" type="button" onClick={confirm}>
-              <Check size={14} strokeWidth={2} /> Gabungkan {members.length} data jadi 1
+              <Check size={14} strokeWidth={1.5} /> Gabungkan {members.length} data jadi 1
               pelanggan
             </button>
             <Link

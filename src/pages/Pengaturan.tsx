@@ -29,6 +29,7 @@ export function Pengaturan() {
 
   const [confirmReset, setConfirmReset] = useState(false);
   const [resetDone, setResetDone] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const [importNote, setImportNote] = useState<string | null>(null);
   const [staffError, setStaffError] = useState<string | null>(null);
@@ -56,7 +57,6 @@ export function Pengaturan() {
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
-    // diberi jeda supaya pengunduhan sempat dimulai sebelum elemen dilepas
     setTimeout(() => {
       link.remove();
       URL.revokeObjectURL(url);
@@ -102,19 +102,16 @@ export function Pengaturan() {
     refresh();
   };
 
-  const pickTheme = (id: typeof theme) => {
-    setTheme(id);
-  };
-
   return (
     <>
-      <div className="crumb">Sistem</div>
       <div className="page-head">
         <div>
-          <h1 className="page-title">Pengaturan</h1>
+          <div className="page-title-row">
+            <h1 className="page-title">Pengaturan</h1>
+            <span className="page-count">v{state.version}</span>
+          </div>
           <p className="page-sub">
-            Kelola data contoh, cadangan, akun staf, dan tampilan. Semua perubahan
-            tersimpan di peramban ini saja.
+            Cadangan JSON, akun staf, dan mode tampilan tersimpan di peramban ini.
           </p>
         </div>
       </div>
@@ -123,8 +120,10 @@ export function Pengaturan() {
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Data</h2>
-              <span className="inline-note">versi data {state.version}</span>
+              <h2 className="panel-title">Data & Cadangan</h2>
+              <button className="btn btn-sm" type="button" onClick={doDownload}>
+                <Download size={14} strokeWidth={1.5} /> Unduh JSON
+              </button>
             </div>
 
             <div className="mini-stats" style={{ marginBottom: 14 }}>
@@ -150,138 +149,153 @@ export function Pengaturan() {
               </div>
               <div className="mini-stat">
                 <div className="v">{data.merged}</div>
-                <div className="l">Pelanggan digabung</div>
+                <div className="l">Tergabung</div>
               </div>
             </div>
 
-            {confirmReset ? (
-              <div className="notice warn" style={{ marginBottom: 12 }}>
-                <strong>Reset akan menghapus semua perubahan</strong>
-                Pesanan, tiket, penggabungan pelanggan, dan draf broadcast kembali
-                ke data contoh awal. Cadangkan dulu kalau masih diperlukan.
-                <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
-                  <button className="btn btn-primary" type="button" onClick={doReset}>
-                    Ya, reset sekarang
-                  </button>
-                  <button className="btn" type="button" onClick={() => setConfirmReset(false)}>
-                    Batal
-                  </button>
-                </div>
-              </div>
-            ) : null}
-
-            {resetDone ? (
-              <div className="notice" style={{ marginBottom: 12 }}>
-                Data contoh sudah dikembalikan. Angka di Ringkasan ikut kembali ke
-                nilai awal.
-              </div>
-            ) : null}
-
-            <div className="actions" style={{ marginBottom: 10 }}>
-              <button
-                className="btn btn-danger"
-                type="button"
-                onClick={() => {
-                  setResetDone(false);
-                  setConfirmReset(true);
-                }}
-              >
-                <RotateCcw size={14} strokeWidth={2} /> Kembalikan ke data contoh
-              </button>
-              <button className="btn" type="button" onClick={doDownload}>
-                <Download size={14} strokeWidth={2} /> Unduh cadangan
-              </button>
-              <button
-                className="btn btn-danger"
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                title="Mengganti seluruh data dengan isi berkas cadangan"
-              >
-                <Upload size={14} strokeWidth={2} /> Pulihkan dari berkas
-              </button>
-              <input
-                ref={fileRef}
-                type="file"
-                accept="application/json,.json"
-                aria-label="Berkas cadangan"
-                style={{ display: "none" }}
-                onChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) void doImport(file);
-                  e.target.value = "";
-                }}
-              />
-            </div>
+            <button
+              type="button"
+              className={`dropzone${dragging ? " dragging" : ""}`}
+              onClick={() => fileRef.current?.click()}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragging(false);
+                const file = e.dataTransfer.files?.[0];
+                if (file) void doImport(file);
+              }}
+            >
+              <Upload size={18} strokeWidth={1.5} />
+              <span style={{ fontSize: 13, fontWeight: 600, color: "var(--charcoal)" }}>
+                Pulihkan dari berkas cadangan JSON
+              </span>
+              <span className="inline-note">
+                Seret berkas ke sini atau klik untuk memilih (.json)
+              </span>
+            </button>
+            <input
+              ref={fileRef}
+              type="file"
+              accept="application/json,.json"
+              aria-label="Berkas cadangan"
+              style={{ display: "none" }}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void doImport(file);
+                e.target.value = "";
+              }}
+            />
 
             {importError ? (
-              <div className="form-error" role="alert">
+              <div className="form-error" role="alert" style={{ marginTop: 12 }}>
                 {importError}
               </div>
             ) : null}
-            {importNote ? <div className="notice">{importNote}</div> : null}
+            {importNote ? (
+              <div className="notice" style={{ marginTop: 12 }}>
+                {importNote}
+              </div>
+            ) : null}
 
-            <p className="inline-note" style={{ marginBottom: 0 }}>
-              Cadangan berupa berkas JSON berisi seluruh data. Berkas dari versi
-              data lama tetap bisa dipulihkan, versinya dinaikkan otomatis.
-            </p>
+            <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
+              {confirmReset ? (
+                <div className="notice warn">
+                  <strong>Reset semua perubahan ke data contoh?</strong>
+                  Pesanan, tiket, penggabungan, dan draf akan kembali ke kondisi awal.
+                  <div className="actions" style={{ marginTop: 10 }}>
+                    <button className="btn btn-primary btn-sm" type="button" onClick={doReset}>
+                      Ya, reset sekarang
+                    </button>
+                    <button
+                      className="btn btn-sm"
+                      type="button"
+                      onClick={() => setConfirmReset(false)}
+                    >
+                      Batal
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
+                  <span className="inline-note">
+                    {resetDone
+                      ? "Data contoh sudah dikembalikan."
+                      : "Kembalikan seluruh data ke kondisi demo awal."}
+                  </span>
+                  <button
+                    className="btn btn-danger btn-sm"
+                    type="button"
+                    onClick={() => {
+                      setResetDone(false);
+                      setConfirmReset(true);
+                    }}
+                  >
+                    <RotateCcw size={13} strokeWidth={1.5} /> Reset Data
+                  </button>
+                </div>
+              )}
+            </div>
           </section>
 
           <section className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Akun staf</h2>
-              <span className="inline-note">{state.staff.length} akun</span>
+              <h2 className="panel-title">Akun Staf</h2>
+              <span className="inline-note mono">{state.staff.length} akun</span>
             </div>
 
-            <table style={{ marginBottom: 12 }}>
-              <thead>
-                <tr>
-                  <th>Nama</th>
-                  <th>Email</th>
-                  <th>Peran</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {state.staff.map((s) => (
-                  <tr key={s.id}>
-                    <td>
-                      {s.name}
-                      {s.id === me?.id ? (
-                        <span className="inline-note"> (sedang dipakai)</span>
-                      ) : null}
-                    </td>
-                    <td className="mono">{s.email}</td>
-                    <td>
-                      <Badge kind={s.role === "admin" ? "info" : "mute"}>
-                        {s.role === "admin" ? "admin" : "layanan"}
-                      </Badge>
-                    </td>
-                    <td>
-                      <button
-                        className="btn"
-                        type="button"
-                        style={{ padding: "5px 12px" }}
-                        onClick={() => removeStaff(s.id)}
-                        disabled={s.id === me?.id}
-                        title={
-                          s.id === me?.id
-                            ? "Akun yang sedang dipakai tidak bisa dihapus"
-                            : `Hapus akun ${s.name}`
-                        }
-                        aria-label={`Hapus akun ${s.name}`}
-                      >
-                        <Trash2 size={13} strokeWidth={2} /> Hapus
-                      </button>
-                    </td>
+            <div className="table-wrap" style={{ marginBottom: 14 }}>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>Peran</th>
+                    <th style={{ textAlign: "right" }}>Aksi</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {state.staff.map((s) => (
+                    <tr key={s.id}>
+                      <td className="cell-primary">
+                        {s.name}
+                        {s.id === me?.id ? (
+                          <span className="inline-note" style={{ fontWeight: 400 }}>
+                            {" "}
+                            (aktif)
+                          </span>
+                        ) : null}
+                      </td>
+                      <td className="mono">{s.email}</td>
+                      <td>
+                        <Badge kind={s.role === "admin" ? "info" : "mute"}>
+                          {s.role}
+                        </Badge>
+                      </td>
+                      <td style={{ textAlign: "right" }}>
+                        <button
+                          className="btn btn-sm"
+                          type="button"
+                          onClick={() => removeStaff(s.id)}
+                          disabled={s.id === me?.id}
+                          aria-label={`Hapus akun ${s.name}`}
+                        >
+                          <Trash2 size={13} strokeWidth={1.5} /> Hapus
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) 132px auto",
+                gridTemplateColumns: "minmax(0,1fr) minmax(0,1fr) 124px auto",
                 gap: 10,
                 alignItems: "end",
               }}
@@ -308,8 +322,6 @@ export function Pengaturan() {
                 <label htmlFor="staf-peran">Peran</label>
                 <select
                   id="staf-peran"
-                  className="select-mini"
-                  style={{ width: "100%", borderRadius: 8, padding: "9px 10px" }}
                   value={form.role}
                   onChange={(e) =>
                     setForm({ ...form, role: e.target.value as "admin" | "layanan" })
@@ -320,46 +332,44 @@ export function Pengaturan() {
                 </select>
               </div>
               <button className="btn btn-primary" type="button" onClick={submitStaff}>
-                <UserPlus size={14} strokeWidth={2} /> Tambah
+                <UserPlus size={14} strokeWidth={1.5} /> Tambah
               </button>
             </div>
 
             {staffError ? (
-              <div className="form-error" role="alert">
+              <div className="form-error" role="alert" style={{ marginTop: 10 }}>
                 {staffError}
               </div>
             ) : null}
 
-            <div className="notice warn">
-              <strong>Kata sandi semua akun masih sama</strong>
-              Aplikasi ini memakai satu kata sandi demo untuk semua staf. Akun baru
-              bisa masuk dengan kata sandi itu, dan itu bukan autentikasi sungguhan.
-            </div>
+            <p className="hint" style={{ marginBottom: 0 }}>
+              Semua akun staf menggunakan kata sandi demo yang sama (bukan autentikasi produksi).
+            </p>
           </section>
         </div>
 
         <div className="stack">
           <section className="panel">
             <div className="panel-head">
-              <h2 className="panel-title">Tampilan</h2>
+              <h2 className="panel-title">Mode Tampilan</h2>
             </div>
-            <div className="actions">
+            <div className="theme-cards">
               {THEMES.map((t) => (
                 <button
                   key={t.id}
                   type="button"
-                  className={`btn${theme === t.id ? " btn-primary" : ""}`}
+                  className="theme-card"
                   aria-pressed={theme === t.id}
-                  onClick={() => pickTheme(t.id)}
+                  onClick={() => setTheme(t.id)}
                 >
-                  {t.label}
+                  <div className="theme-preview">
+                    <span style={{ flex: 1, background: t.surface }} />
+                    <span style={{ width: 28, background: t.primary }} />
+                  </div>
+                  <div style={{ fontSize: 13, fontWeight: 600 }}>{t.label}</div>
                 </button>
               ))}
             </div>
-            <p className="inline-note" style={{ marginBottom: 0, marginTop: 10 }}>
-              Pilihan tersimpan di peramban dan sama dengan pemilih warna di kiri
-              bawah sidebar.
-            </p>
           </section>
 
           <section className="panel">
@@ -373,15 +383,15 @@ export function Pengaturan() {
               </div>
               <div className="kv-row">
                 <span>Versi data</span>
-                <strong>{state.version}</strong>
+                <strong className="mono">v{state.version}</strong>
               </div>
               <div className="kv-row">
                 <span>Penyimpanan</span>
-                <strong>localStorage</strong>
+                <strong className="mono">localStorage</strong>
               </div>
               <div className="kv-row">
                 <span>Terakhir diubah</span>
-                <strong>
+                <strong className="mono">
                   {state.orders.length > 0
                     ? dateTime(
                         state.orders
@@ -394,24 +404,17 @@ export function Pengaturan() {
               </div>
             </div>
 
-            <div className="notice" style={{ marginTop: 12 }}>
-              <strong>Data hanya ada di peramban ini</strong>
-              Tidak ada server yang menyimpan data, jadi membuka aplikasi di
-              perangkat lain akan menampilkan data contoh, bukan data yang kamu
-              ubah di sini.
-            </div>
-
-            <div className="actions" style={{ marginTop: 12 }}>
+            <div className="actions" style={{ marginTop: 14 }}>
               <a
-                className="btn"
+                className="btn btn-sm"
                 href="https://pronuts-crm.vercel.app"
                 target="_blank"
                 rel="noreferrer"
               >
-                <DatabaseBackup size={14} strokeWidth={2} /> Situs produksi
+                <DatabaseBackup size={14} strokeWidth={1.5} /> Situs produksi
               </a>
               <a
-                className="btn"
+                className="btn btn-sm"
                 href="https://github.com/rzayyanr/pronuts-crm"
                 target="_blank"
                 rel="noreferrer"

@@ -32,11 +32,11 @@ export function ProfilPelanggan() {
     return (
       <>
         <Link to="/pelanggan" className="back-link">
-          <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Pelanggan
+          <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Pelanggan
         </Link>
         <div className="state">
           <div className="state-icon">
-            <Users size={26} strokeWidth={1.8} />
+            <Users size={26} strokeWidth={1.5} />
           </div>
           <h3>Pelanggan tidak ditemukan</h3>
           <p>Pelanggan yang kamu buka tidak ada di data tersimpan.</p>
@@ -62,7 +62,7 @@ export function ProfilPelanggan() {
   return (
     <>
       <Link to="/pelanggan" className="back-link">
-        <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Pelanggan
+        <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Pelanggan
       </Link>
 
       <div className="page-head">
@@ -85,7 +85,7 @@ export function ProfilPelanggan() {
               className="btn btn-primary"
               to={`/pelanggan/gabung?ids=${group.ids.join(",")}`}
             >
-              <ArrowRight size={14} strokeWidth={2} /> Gabungkan
+              <ArrowRight size={14} strokeWidth={1.5} /> Gabungkan
             </Link>
           ) : null}
         </div>
@@ -309,7 +309,7 @@ export function ProfilPelanggan() {
                 </div>
               </div>
               <button className="btn w-full" type="button" onClick={undo}>
-                <Undo2 size={14} strokeWidth={2} /> Batalkan penggabungan
+                <Undo2 size={14} strokeWidth={1.5} /> Batalkan penggabungan
               </button>
             </section>
           ) : null}

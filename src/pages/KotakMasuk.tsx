@@ -1,6 +1,13 @@
 import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Inbox, MailOpen, MessageSquarePlus, Send } from "lucide-react";
+import {
+  ArrowUpRight,
+  Inbox,
+  MailOpen,
+  MessageSquarePlus,
+  Search,
+  Send,
+} from "lucide-react";
 import { useCrm } from "../data/useCrm";
 import { repo } from "../data/repository";
 import { CHANNELS, type Channel } from "../domain/types";
@@ -40,8 +47,7 @@ export function KotakMasuk() {
     [conversations, channel, unansweredOnly, query, nameOf],
   );
 
-  // Tidak memilih otomatis: percakapan baru dianggap dibuka setelah diklik,
-  // supaya hitungan "belum dibaca" tidak berkurang sendiri saat halaman dibuka.
+  // Tidak memilih otomatis agar hitungan "belum dibaca" tidak berkurang sendiri
   const selected = visible.find((c) => c.id === selectedId) ?? null;
   const customer = selected
     ? state.customers.find((c) => c.id === selected.customerId)
@@ -86,83 +92,86 @@ export function KotakMasuk() {
 
   return (
     <>
-      <div className="crumb">Utama</div>
       <div className="page-head">
         <div>
-          <h1 className="page-title">Kotak Masuk</h1>
+          <div className="page-title-row">
+            <h1 className="page-title">Kotak Masuk</h1>
+            <span className="page-count">{conversations.length}</span>
+          </div>
           <p className="page-sub">
-            Percakapan dari semua kanal dalam satu tempat. {totalUnread} belum dibaca,
-            dan {totalUnanswered} menunggu balasan.
+            {totalUnread} belum dibaca • {totalUnanswered} menunggu balasan
           </p>
+        </div>
+        <div className="actions">
+          <Badge kind="warn">Mode Catatan Lokal</Badge>
         </div>
       </div>
 
-      <div className="notice warn" style={{ marginBottom: 14 }}>
-        <strong>Percakapan dicatat, bukan ditarik langsung</strong>
-        Aplikasi ini belum terhubung ke WhatsApp atau Instagram. Isi percakapan di
-        sini adalah salinan yang tersimpan di peramban, dan balasan yang kamu tulis
-        dicatat sebagai riwayat untuk dikirim sendiri lewat kanalnya.
+      <div className="tabs" role="tablist" aria-label="Filter status percakapan">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={!unansweredOnly}
+          className={`tab${!unansweredOnly ? " active" : ""}`}
+          onClick={() => setUnansweredOnly(false)}
+        >
+          Semua <span className="tab-count">{conversations.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={unansweredOnly}
+          className={`tab${unansweredOnly ? " active" : ""}`}
+          onClick={() => setUnansweredOnly(true)}
+        >
+          Belum Dibalas <span className="tab-count">{totalUnanswered}</span>
+        </button>
       </div>
 
-      <div className="inbox">
-        <section className="panel">
-          <div className="panel-head">
-            <h2 className="panel-title">Percakapan</h2>
-            <span className="inline-note">{visible.length} tampil</span>
-          </div>
-
-          <div className="pills" style={{ marginBottom: 8 }}>
-            <button
-              type="button"
-              className={`pill${channel === "Semua" ? " active" : ""}`}
-              onClick={() => setChannel("Semua")}
-            >
-              Semua ({conversations.length})
-            </button>
-            {CHANNELS.map((ch) => {
-              const count = conversations.filter((c) => c.channel === ch).length;
-              if (count === 0) return null;
-              return (
-                <button
-                  key={ch}
-                  type="button"
-                  className={`pill${channel === ch ? " active" : ""}`}
-                  onClick={() => setChannel(ch)}
-                >
-                  {ch} ({count})
-                </button>
-              );
-            })}
-          </div>
-
-          <div style={{ display: "flex", gap: 8, marginBottom: 10, alignItems: "center" }}>
-            <button
-              type="button"
-              className={`pill${unansweredOnly ? " active" : ""}`}
-              onClick={() => setUnansweredOnly(!unansweredOnly)}
-              aria-pressed={unansweredOnly}
-            >
-              Belum dibalas ({totalUnanswered})
-            </button>
-          </div>
-
-          <div className="field" style={{ marginBottom: 10 }}>
+      <div className="toolbar">
+        <div className="toolbar-left">
+          <div className="search-wrap">
+            <Search size={14} strokeWidth={1.5} className="search-icon" aria-hidden="true" />
             <input
               type="search"
-              placeholder="Cari nama atau isi pesan"
+              placeholder="Cari nama atau isi pesan..."
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               aria-label="Cari percakapan"
             />
           </div>
+          <select
+            className="select-mini"
+            value={channel}
+            onChange={(e) => setChannel(e.target.value as Channel | "Semua")}
+            aria-label="Filter kanal percakapan"
+          >
+            <option value="Semua">Semua kanal ({conversations.length})</option>
+            {CHANNELS.map((ch) => {
+              const count = conversations.filter((c) => c.channel === ch).length;
+              if (count === 0) return null;
+              return (
+                <option key={ch} value={ch}>
+                  {ch} ({count})
+                </option>
+              );
+            })}
+          </select>
+        </div>
+        <span className="inline-note">
+          Balasan dicatat sebagai riwayat untuk dikirim manual via kanalnya.
+        </span>
+      </div>
 
+      <div className="inbox">
+        <section className="panel" style={{ padding: 12 }}>
           {visible.length === 0 ? (
-            <div className="state" style={{ padding: "28px 18px" }}>
+            <div className="state" style={{ border: "none", padding: "28px 16px" }}>
               <div className="state-icon">
-                <Inbox size={24} strokeWidth={1.8} />
+                <Inbox size={22} strokeWidth={1.5} />
               </div>
               <h3>Tidak ada percakapan</h3>
-              <p>Coba ubah filter kanal atau kata kunci pencarian.</p>
+              <p>Ubah filter kanal atau kata kunci pencarian.</p>
             </div>
           ) : (
             <div className="chat-list">
@@ -179,18 +188,20 @@ export function KotakMasuk() {
                   >
                     <span className="top">
                       <span className="who">
-                        {c.unread ? <span className="dot-unread" aria-label="belum dibaca" /> : null}
+                        {c.unread ? (
+                          <span className="dot-unread" aria-label="belum dibaca" />
+                        ) : null}
                         {nameOf(c.customerId)}
                       </span>
-                      <span className="when">
-                        {last ? timeOnly(last.at) : "-"}
-                      </span>
+                      <span className="when">{last ? timeOnly(last.at) : "-"}</span>
                     </span>
                     <span className="snippet">
-                      {last ? `${last.direction === "keluar" ? "Kamu: " : ""}${last.text}` : "Belum ada pesan"}
+                      {last
+                        ? `${last.direction === "keluar" ? "Kamu: " : ""}${last.text}`
+                        : "Belum ada pesan"}
                     </span>
-                    <span className="top">
-                      <span className="inline-note" style={{ fontSize: 10 }}>
+                    <span className="top" style={{ marginTop: 2 }}>
+                      <span className="inline-note" style={{ fontSize: 11 }}>
                         {c.channel}
                       </span>
                       {c.ticketCode ? (
@@ -208,27 +219,34 @@ export function KotakMasuk() {
 
         {selected ? (
           <section className="panel">
-            <div className="panel-head">
+            <div className="panel-head" style={{ alignItems: "flex-start" }}>
               <div>
-                <h2 className="panel-title">{nameOf(selected.customerId)}</h2>
+                <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                  <h2 className="panel-title">{nameOf(selected.customerId)}</h2>
+                  <Badge kind="mute">{selected.channel}</Badge>
+                </div>
                 <div className="meta-row" style={{ marginTop: 4 }}>
-                  <span>{selected.channel}</span>
-                  <span>{selected.messages.length} pesan</span>
+                  <span className="mono">{customer?.phone || "tanpa nomor"}</span>
+                  <span>{customerOrders} pesanan</span>
+                  <span>{customerTickets} tiket</span>
                   <span>Terakhir {dateTime(selected.updatedAt)}</span>
+                  <Link className="link-strong" to={`/pelanggan/${selected.customerId}`}>
+                    Profil <ArrowUpRight size={12} strokeWidth={1.5} style={{ verticalAlign: "-1px" }} />
+                  </Link>
                 </div>
               </div>
               <div className="actions">
-                <button className="btn" type="button" onClick={toggleUnread}>
-                  <MailOpen size={14} strokeWidth={2} />
-                  {selected.unread ? "Tandai dibaca" : "Tandai belum dibaca"}
+                <button className="btn btn-sm" type="button" onClick={toggleUnread}>
+                  <MailOpen size={14} strokeWidth={1.5} />
+                  {selected.unread ? "Dibaca" : "Belum dibaca"}
                 </button>
                 {selected.ticketCode ? (
-                  <Link className="btn" to="/tiket">
-                    <Badge kind="ok">{selected.ticketCode}</Badge> Lihat tiket
+                  <Link className="btn btn-sm btn-soft" to="/tiket">
+                    {selected.ticketCode} <ArrowUpRight size={13} strokeWidth={1.5} />
                   </Link>
                 ) : (
-                  <button className="btn btn-primary" type="button" onClick={makeTicket}>
-                    <MessageSquarePlus size={14} strokeWidth={2} /> Jadikan tiket
+                  <button className="btn btn-sm btn-primary" type="button" onClick={makeTicket}>
+                    <MessageSquarePlus size={14} strokeWidth={1.5} /> Jadikan tiket
                   </button>
                 )}
               </div>
@@ -243,7 +261,7 @@ export function KotakMasuk() {
                   {m.text}
                   <span className="meta">
                     {timeOnly(m.at)}
-                    {m.by ? `, ${m.by}` : ""}
+                    {m.by ? ` • ${m.by}` : ""}
                   </span>
                 </div>
               ))}
@@ -253,41 +271,29 @@ export function KotakMasuk() {
               <textarea
                 value={reply}
                 onChange={(e) => setReply(e.target.value)}
-                placeholder="Tulis balasan, lalu kirim sendiri lewat kanalnya."
+                placeholder="Tulis balasan untuk dicatat ke riwayat percakapan..."
                 aria-label="Balasan"
               />
-              <div style={{ display: "flex", justifyContent: "space-between", gap: 10 }}>
-                <span className="inline-note">
-                  Balasan dicatat sebagai riwayat, bukan dikirim otomatis.
-                </span>
+              <div style={{ display: "flex", justifyContent: "flex-end" }}>
                 <button
                   className="btn btn-primary"
                   type="button"
                   onClick={sendReply}
                   disabled={!reply.trim()}
                 >
-                  <Send size={14} strokeWidth={2} /> Catat balasan
+                  <Send size={14} strokeWidth={1.5} /> Catat balasan
                 </button>
               </div>
-            </div>
-
-            <div className="notice" style={{ marginTop: 12 }}>
-              <strong>Ringkas pelanggan</strong>
-              Nomor {customer?.phone || "belum ada"}, {customerOrders} pesanan,{" "}
-              {customerTickets} tiket.{" "}
-              <Link className="link-strong" to={`/pelanggan/${selected.customerId}`}>
-                Buka profil
-              </Link>
             </div>
           </section>
         ) : (
           <section className="panel">
-            <div className="state">
+            <div className="state" style={{ border: "none" }}>
               <div className="state-icon">
-                <Inbox size={26} strokeWidth={1.8} />
+                <Inbox size={24} strokeWidth={1.5} />
               </div>
               <h3>Pilih percakapan</h3>
-              <p>Percakapan yang kamu buka akan tampil di sini.</p>
+              <p>Klik salah satu percakapan di daftar kiri untuk membaca dan mencatat balasan.</p>
             </div>
           </section>
         )}

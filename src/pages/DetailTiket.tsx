@@ -52,11 +52,11 @@ export function DetailTiket() {
     return (
       <>
         <Link to="/tiket" className="back-link">
-          <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Tiket
+          <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Tiket
         </Link>
         <div className="state">
           <div className="state-icon warn">
-            <Clock size={26} strokeWidth={1.8} />
+            <Clock size={26} strokeWidth={1.5} />
           </div>
           <h3>Tiket tidak ditemukan</h3>
           <p>
@@ -93,7 +93,7 @@ export function DetailTiket() {
   return (
     <>
       <Link to="/tiket" className="back-link">
-        <ArrowLeft size={13} strokeWidth={2} /> Kembali ke Tiket
+        <ArrowLeft size={13} strokeWidth={1.5} /> Kembali ke Tiket
       </Link>
 
       <div className="page-head">
@@ -115,7 +115,7 @@ export function DetailTiket() {
         <div className="actions">
           {ticket.status === "Baru" ? (
             <button className="btn btn-primary" type="button" onClick={claim}>
-              <ArrowRight size={14} strokeWidth={2} /> Ambil tiket
+              <ArrowRight size={14} strokeWidth={1.5} /> Ambil tiket
             </button>
           ) : null}
           {isOpen(ticket) ? (
@@ -124,7 +124,7 @@ export function DetailTiket() {
               type="button"
               onClick={() => changeStatus("Selesai")}
             >
-              <Check size={14} strokeWidth={2} /> Tandai selesai
+              <Check size={14} strokeWidth={1.5} /> Tandai selesai
             </button>
           ) : (
             <button
