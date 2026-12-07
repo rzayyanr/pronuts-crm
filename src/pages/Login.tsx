@@ -25,9 +25,11 @@ export function Login({ onSuccess }: { onSuccess: (staff: Staff) => void }) {
     <div className="login-wrap">
       <form className="login-card" onSubmit={submit}>
         <div className="brand" style={{ marginBottom: 20 }}>
-          <div className="brand-mark" aria-hidden="true">
-            P
-          </div>
+          <img
+            src="/pronuts-logo.svg"
+            alt="Logo PRONUTS"
+            className="brand-logo brand-logo-lg"
+          />
           <div>
             <div className="brand-name">PRONUTS</div>
             <div className="brand-sub">CRM Layanan Pelanggan</div>

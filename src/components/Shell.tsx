@@ -152,9 +152,11 @@ export function Shell({ staff, onLogout }: { staff: Staff; onLogout: () => void 
     <div className="app">
       <header className="mobile-bar">
         <div className="brand">
-          <div className="brand-mark" aria-hidden="true">
-            P
-          </div>
+          <img
+            src="/pronuts-logo.svg"
+            alt="Logo PRONUTS"
+            className="brand-logo brand-logo-sm"
+          />
           <span className="brand-name">PRONUTS</span>
         </div>
         <button
@@ -182,9 +184,11 @@ export function Shell({ staff, onLogout }: { staff: Staff; onLogout: () => void 
       >
         <div className="brand-row">
           <div className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              P
-            </div>
+            <img
+              src="/pronuts-logo.svg"
+              alt="Logo PRONUTS"
+              className="brand-logo"
+            />
             {!collapsed ? (
               <div style={{ minWidth: 0 }}>
                 <div className="brand-name">PRONUTS</div>
